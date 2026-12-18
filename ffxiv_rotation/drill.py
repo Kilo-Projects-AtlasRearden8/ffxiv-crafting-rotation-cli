@@ -34,7 +34,11 @@ def drill(
         print_func(f"  CP cost: {step.cp_cost} | Wait: {step.wait}s")
         if step.notes:
             print_func(f"  Notes: {step.notes}")
-        answer = input_func("Press Enter when complete, or type 'q' to quit: ")
+        try:
+            answer = input_func("Press Enter when complete, or type 'q' to quit: ")
+        except EOFError:
+            print_func("Input ended. Drill stopped early.")
+            return False
         if answer.strip().lower() == "q":
             print_func("Drill stopped early.")
             return False

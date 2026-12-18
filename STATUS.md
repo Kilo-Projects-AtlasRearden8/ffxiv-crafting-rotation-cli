@@ -2,14 +2,14 @@
 
 ## What was built
 
-A local-first Python CLI for building, saving, and drilling FFXIV (Final Fantasy XIV) crafting rotations, with step-by-step macro output.
+A local-first Python CLI for building, saving, and drilling FFXIV (Final Fantasy XIV) crafting rotations, with step-by-step macro output. Crafters forget rotation steps mid-synthesis; this tool lets them build a rotation once, save it locally, drill through it step by step, and export an in-game macro — no browser, launcher, or internet required.
 
 Package: `ffxiv_rotation/` under `/workspace/kilo-lab/ffxiv-crafting-rotation-cli`
 
-- `models.py` — `Rotation` and `RotationStep` dataclasses with JSON serialization, CP total
+- `models.py` — `Rotation` and `RotationStep` dataclasses with JSON serialization and CP total
 - `storage.py` — `RotationStore`: local JSON persistence (default `rotations.json`, overridable via `--file` or `FFXIV_ROTATIONS_FILE`), add/get/list/delete/add_step
-- `macro.py` — `rotation_to_macro()` renders `/ac "Action"` + `/wait N` lines plus a completion echo, ready to paste into FFXIV's macro editor
-- `drill.py` — interactive step-by-step drill with injectable input/print for testing
+- `macro.py` — `rotation_to_macro()` renders `/ac "Action"` + `/wait N` lines plus a completion echo for the FFXIV macro editor
+- `drill.py` — interactive step-by-step drill with injectable input/print for testing; handles EOF/quit gracefully
 - `cli.py`/`__main__.py` — argparse CLI: `new`, `add`, `list`, `show`, `drill`, `macro`, `delete`
 - `pyproject.toml` — project metadata and `ffxiv-rotation` console script entry point
 
@@ -21,9 +21,10 @@ README.md               Usage section with copy-paste commands, Asdale Dynamics 
 idea.md                 Problem/who/today/alternatives/why/VERDICT: BUILD
 pyproject.toml          Packaging + console script entry point
 ffxiv_rotation/         Package source (cli, models, storage, macro, drill, __main__)
-tests/                  18 pytest tests, all passing offline
+tests/                  19 pytest tests, all passing offline
 STATUS.md               This file
-rotations.json          Local storage file (created at runtime; removed after verification)
+.gitignore              Excludes cache, build artifacts, rotations.json
+rotations.json          Local storage file (created at runtime; gitignored)
 ```
 
 ## How to run
@@ -50,14 +51,14 @@ Storage file: `rotations.json` in the current folder (override with `--file` or 
 
 ## Verification results
 
-- `pytest`: 18 passed (models, storage, macro, drill, CLI)
+- `pytest`: 19 passed (models, storage, macro, drill incl. EOF handling, CLI)
 - Manual CLI smoke test: create/add/show/macro/delete all work; macro output contains `/ac` and `/wait` lines
-- Drill tested offline with injected input (completion and early-quit paths)
+- Drill EOF handling verified: piped input ending mid-rotation prints "Input ended. Drill stopped early." instead of a traceback
 - No network, no secrets, no API keys, no personal data used or stored
+- Build/package: `pip install -e .` succeeds and registers the `ffxiv-rotation` console script
 
 ## Known gaps
 
-- Drill consumes stdin; if piped input runs out mid-rotation it raises EOFError (expected for non-interactive use; interactive use is fine)
 - No action-name validation against an official FFXIV action list (free-form action strings)
 - Macro lines are not chunked to FFXIV's in-game macro command limit; long rotations may need to be split into multiple macros manually
 - CP cost is informational only; no synthesis simulation (success chance, progress, quality tracking)

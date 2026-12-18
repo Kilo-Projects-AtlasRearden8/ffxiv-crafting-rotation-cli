@@ -42,6 +42,23 @@ def test_drill_quits_early(monkeypatch):
     assert any("Drill stopped early." in line for line in prints)
 
 
+def test_drill_eof_stops_gracefully(monkeypatch):
+    rotation = _rotation()
+    prints: list[str] = []
+
+    def raising_input(_: str) -> str:
+        raise EOFError
+
+    completed = drill(
+        rotation,
+        input_func=raising_input,
+        print_func=prints.append,
+    )
+
+    assert completed is False
+    assert any("Input ended. Drill stopped early." in line for line in prints)
+
+
 def test_drill_empty_rotation():
     rotation = Rotation(name="Empty")
     prints: list[str] = []
