@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ffxiv-crafting-rotation-cli"
+version = "1.0.0"
+description = "Local-first Python CLI to build, save, and drill FFXIV crafting rotations with step-by-step macro output."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{name = "Asdale Dynamics, LLC"}]
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+ffxiv-rotation = "ffxiv_rotation.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ffxiv_rotation*"]
